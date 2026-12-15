@@ -30,7 +30,7 @@ page_head(e(config('site_name')) . ' · Settings');
             <button class="btn small" type="button" data-copy="<?= e(share_url()) ?>">Copy</button>
         </span>
     </label>
-    <form method="post">
+    <form method="post" onsubmit="return confirm('Replace the existing key? Your iPhone shortcuts and the Mac app stop working until you paste the new address into each of them.')">
         <input type="hidden" name="action" value="new_key">
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
         <button class="btn ghost small" type="submit">Make a new key</button>
