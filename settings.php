@@ -18,7 +18,7 @@ $csrf = csrf_token();
 page_head(e(config('site_name')) . ' · Settings');
 ?>
 <section class="card settings">
-    <p><a class="small muted" href="<?= e(base_url()) ?>/">← Back to your videos</a></p>
+    <p><a class="small muted" href="<?= e(base_url()) ?>/">← Library</a></p>
     <h1>Settings</h1>
     <h2>iPhone shortcut address</h2>
     <?php if (isset($_GET['newkey'])): ?>
