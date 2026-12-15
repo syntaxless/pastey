@@ -11,13 +11,27 @@ const drop = document.getElementById('drop');
 const fileInput = document.getElementById('file');
 const jobs = document.getElementById('jobs');
 const grid = document.getElementById('grid');
-const hint = el('p', 'muted small upload-hint',
-  'Keep this page open while it works. If you lock your phone or switch apps, it pauses and picks up where it left off when you come back.');
+const hint = el('p', 'muted small upload-hint', /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+  ? 'Keep this page open while it works. If you lock your phone or switch apps, it pauses and picks up where it left off when you come back.'
+  : 'Keep this tab open until it finishes. You can switch to other tabs or windows meanwhile. If the page closes, reopen Pastey and it picks up where it left off.');
 hint.hidden = true;
 jobs.before(hint);
 
 const queue = [];
-let busy = false;
+let active = 0; // jobs being worked on right now
+// Phones freeze a page that is hidden. Desktop browsers keep it running, so
+// there a hidden or minimized tab simply carries on uploading.
+const isPhone = (window.matchMedia && matchMedia('(pointer: coarse)').matches)
+  || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+// On a computer two files go up side by side; a phone does one at a time.
+const MAX_JOBS = isPhone ? 1 : 2;
+// Converting video is heavy on memory and CPU: only one at a time.
+let converting = Promise.resolve();
+function exclusiveConvert(fn) {
+  const run = converting.then(fn, fn);
+  converting = run.catch(() => {});
+  return run;
+}
 
 // What the server takes; it checks the file itself again when it arrives.
 function kindOf(f) {
@@ -62,23 +76,34 @@ function showUnsupported(f) {
   jobs.prepend(card);
 }
 
-async function run() {
-  if (busy) return;
-  busy = true;
+function run() {
+  while (active < MAX_JOBS && queue.length) {
+    if (active === 0) begin();
+    active++;
+    work(queue.shift());
+  }
+}
+
+async function work(job) {
+  try {
+    await processJob(job);
+  } catch (err) {
+    console.error(err);
+    job.fail(err && err.message ? err.message : String(err), err && err.retry);
+  }
+  active--;
+  if (queue.length) run();
+  else if (active === 0) end();
+}
+
+function begin() {
   window.pasteyUploading = true; // pull to refresh waits while this is set
   keepAwake.start();
   hint.hidden = false;
   window.addEventListener('beforeunload', warnLeave);
-  while (queue.length) {
-    const job = queue.shift();
-    try {
-      await processJob(job);
-    } catch (err) {
-      console.error(err);
-      job.fail(err && err.message ? err.message : String(err), err && err.retry);
-    }
-  }
-  busy = false;
+}
+
+function end() {
   window.pasteyUploading = false;
   hint.hidden = true;
   window.removeEventListener('beforeunload', warnLeave);
@@ -125,7 +150,7 @@ const inflight = new Set();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     hiddenCount++;
-  } else {
+  } else if (isPhone) {
     keepAwake.grab();
     // Requests that were running when the page went away often never finish.
     // Give them a moment, then drop them; the upload asks the server how far
@@ -138,7 +163,8 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pageshow', () => keepAwake.grab());
 
-const isActive = () => document.visibilityState === 'visible' && navigator.onLine !== false;
+// A phone only works while the page is on screen; a computer only needs a connection.
+const isActive = () => (!isPhone || document.visibilityState === 'visible') && navigator.onLine !== false;
 
 // Resolves once the page is on screen and online again.
 function whenActive() {
@@ -580,7 +606,8 @@ async function processJob(job) {
 
   let blob = file;
   if (!webFriendly) {
-    blob = await convertWithRestarts(job, file, info);
+    job.set('Waiting for the other conversion to finish…', 0);
+    blob = await exclusiveConvert(() => (job.cancelled ? Promise.reject(new Error('Cancelled')) : convertWithRestarts(job, file, info)));
   }
   if (job.cancelled) throw new Error('Cancelled');
 
@@ -768,7 +795,7 @@ async function convertWithRestarts(job, file, info) {
       return await convert(job, file, info);
     } catch (e) {
       if (job.cancelled) throw new Error('Cancelled');
-      const interrupted = e.stalled || hiddenCount !== hiddenBefore || document.visibilityState !== 'visible';
+      const interrupted = e.stalled || (isPhone && (hiddenCount !== hiddenBefore || document.visibilityState !== 'visible'));
       if (!interrupted || attempt >= 4) throw e;
       console.warn('conversion interrupted, restarting', e);
       if (!isActive()) {
@@ -963,7 +990,7 @@ async function upload(job, blob, meta) {
       if (e.status === 404) throw new Error('The server lost this upload. Please upload the file again.');
       if (e.status && e.status < 500) throw e;
       // Connection lost or server hiccup.
-      const interrupted = hiddenCount !== hiddenBefore || !isActive();
+      const interrupted = (isPhone && hiddenCount !== hiddenBefore) || !isActive();
       if (interrupted) {
         // The phone paused us. Wait until it's back, then ask the server where we are.
         job.set(`Paused at ${Math.round((offset / blob.size) * 100)}%. It continues when you come back to this page.`, offset / blob.size);
