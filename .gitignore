@@ -4,3 +4,5 @@
 /media/*
 !/media/.htaccess
 /node_modules/
+macos/build/
+macos/.build/

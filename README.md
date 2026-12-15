@@ -117,6 +117,18 @@ Nothing in the database or the video files contains the site's address: every li
 - **Android:** open the site in Chrome, tap the menu → *Add to Home screen* (or *Install app*). Pastey then shows up in the share sheet: share videos, photos or audio to Pastey and they upload straight away (several photos make a gallery).
 - Keep the page open while a video converts and uploads. The screen is kept awake automatically where the browser allows it. If you lock the phone or switch apps anyway, the upload pauses and continues from the last piece when you come back (a conversion starts over by itself). Even if the phone reloads the page, the upload picks up again the next time you open Pastey.
 
+## Mac menu bar app
+
+A small native app for macOS 12+ that sits in the menu bar. Drop files on its icon (or click it and choose *Upload Files…*) and they upload in the background; the link is copied to the clipboard and a notification appears. Several photos dropped together become a gallery. It uses the same upload key as the iPhone shortcuts.
+
+1. Install Xcode or the Command Line Tools (`xcode-select --install`).
+2. In Terminal: `./macos/build.sh`. This makes `macos/build/Pastey.app`.
+3. Copy it to `/Applications` and open it (the first time, right-click → *Open*, because it is signed only for your own Mac).
+4. In Pastey on the web, sign in, tap **Settings** and copy the shortcut address. Paste it into the app's settings window, which opens by itself on first launch. The key is stored in your Keychain. *Make a new key* on the site turns it off; paste the new address again.
+
+To start it at login, add it under System Settings → General → Login Items. Uploads go up in one request, so the 1 GB `upload_max_filesize` limit applies, the same as for the iPhone shortcut.
+
+
 ## Photos, audio and files
 
 - **What is accepted.** Videos (converted as above), photos (JPEG, PNG, GIF, WebP, AVIF, HEIC), audio (MP3, M4A, AAC, WAV, FLAC, OGG) and PDF and ZIP files. The type is decided from the file's contents, never its name, and files are stored under a name Pastey picks (`media/<id>.<ext>`). `media/.htaccess` serves only those names and types, so an uploaded script or web page can never run or be served from your site.
