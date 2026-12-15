@@ -1,5 +1,7 @@
 # Shipping the Pastey Mac app
 
+> **Status:** the notarized download (Developer ID) is the route in use. The Mac App Store route below is **not being pursued**; it is kept only in case it is wanted later.
+
 Two routes, both built by `release.sh`:
 
 - **Mac App Store** (`./release.sh appstore`): sandboxed `.pkg` you upload with Transporter.
