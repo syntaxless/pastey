@@ -10,6 +10,14 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp "$BIN" "$APP/Contents/MacOS/Pastey"
 cp Info.plist "$APP/Contents/Info.plist"
+# App icon (shown on notifications) made from AppIcon.png.
+ICONSET=build/AppIcon.iconset
+rm -rf "$ICONSET"; mkdir -p "$ICONSET" "$APP/Contents/Resources"
+for s in 16 32 128 256 512; do
+  sips -z $s $s AppIcon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s*2)) $((s*2)) AppIcon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 # Ad-hoc signature so notifications and Keychain work on your own Mac.
 codesign --force --deep --sign - "$APP"
 echo "Built $PWD/$APP"
