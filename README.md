@@ -125,6 +125,8 @@ A small native app for macOS 12+ that sits in the menu bar. Drop files on its ic
 3. Copy it to `/Applications` and open it (the first time, right-click → *Open*, because it is signed only for your own Mac).
 4. In Pastey on the web, sign in, tap **Settings** and copy the shortcut address. Paste it into the app's settings window, which opens by itself on first launch. The key is stored in your Keychain. *Make a new key* on the site turns it off; paste the new address again.
 
+For the Mac App Store or a notarized download, see [macos/APP_STORE.md](macos/APP_STORE.md).
+
 To start it at login, add it under System Settings → General → Login Items. Uploads go up in one request, so the 1 GB `upload_max_filesize` limit applies, the same as for the iPhone shortcut.
 
 
