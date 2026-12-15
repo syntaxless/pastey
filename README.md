@@ -94,6 +94,7 @@ Nothing in the database or the video files contains the site's address: every li
 ## Using it from your phone
 
 - **iPhone:** open the site in Safari, tap *Share → Add to Home Screen*. Pastey then opens like an app. Tap the upload box to pick a video from Photos. After upload the link is ready to copy or send with the *Share* button.
+- **iPhone share menu, quick way:** on your iPhone open [Pastey (videos)](https://www.icloud.com/shortcuts/014f1b564e334cc09cf91bd8dabf4f3b) and [Pastey Photos](https://www.icloud.com/shortcuts/eb846ac8f1754313a39774a1eb304b2e) and tap *Set Up Shortcut*. When asked, paste the *iPhone shortcut address* from your own Pastey **Settings** page (the whole address, ending in `share.php?key=…`), then *Add Shortcut*. In the share sheet, *Edit Actions…* lets you pin them to Favorites. The links are the same for everyone and carry no key; the manual steps below build the same shortcuts by hand.
 - **iPhone share menu:** Safari can't add itself to the share menu, so a Shortcut does it. Sign in to Pastey, tap **Settings** (next to *Sign out*) and copy the *iPhone shortcut address*. Then, on the iPhone:
   1. In the **Shortcuts** app tap **+** and name it *Pastey*.
   2. Open its details (ⓘ), turn on **Show in Share Sheet**, and set it to receive **Media** only.

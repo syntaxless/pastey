@@ -30,6 +30,8 @@ page_head(e(config('site_name')) . ' · Settings');
             <button class="btn small" type="button" data-copy="<?= e(share_url()) ?>">Copy</button>
         </span>
     </label>
+    <p class="small">Add the shortcuts on your iPhone, then paste the address above when asked:
+        <a href="https://www.icloud.com/shortcuts/014f1b564e334cc09cf91bd8dabf4f3b">Pastey (videos)</a> · <a href="https://www.icloud.com/shortcuts/eb846ac8f1754313a39774a1eb304b2e">Pastey Photos</a></p>
     <form method="post">
         <input type="hidden" name="action" value="new_key">
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
