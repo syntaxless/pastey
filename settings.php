@@ -18,7 +18,7 @@ $csrf = csrf_token();
 page_head(e(config('site_name')) . ' · Settings');
 ?>
 <section class="card settings">
-    <p><a class="small muted" href="<?= e(base_url()) ?>/">← Back to your videos</a></p>
+    <p><a class="small muted" href="<?= e(base_url()) ?>/">← Library</a></p>
     <h1>Settings</h1>
     <h2>iPhone shortcut address</h2>
     <?php if (isset($_GET['newkey'])): ?>
@@ -30,7 +30,7 @@ page_head(e(config('site_name')) . ' · Settings');
             <button class="btn small" type="button" data-copy="<?= e(share_url()) ?>">Copy</button>
         </span>
     </label>
-    <form method="post">
+    <form method="post" onsubmit="return confirm('Replace the existing key? Your iPhone shortcuts and the Mac app stop working until you paste the new address into each of them.')">
         <input type="hidden" name="action" value="new_key">
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">
         <button class="btn ghost small" type="submit">Make a new key</button>
