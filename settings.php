@@ -32,7 +32,7 @@ page_head(e(config('site_name')) . ' · Settings');
         </span>
     </label>
     <p class="small" id="ios-links" hidden>Add the shortcuts on your iPhone, then paste the address above when asked:
-        <a href="https://www.icloud.com/shortcuts/72a75e6a08954bcca669758b80eb7b2c">Pastey (videos)</a> · <a href="https://www.icloud.com/shortcuts/eb846ac8f1754313a39774a1eb304b2e">Pastey Photos</a></p>
+        <a href="https://www.icloud.com/shortcuts/72a75e6a08954bcca669758b80eb7b2c">Pastey Videos</a> · <a href="https://www.icloud.com/shortcuts/eb846ac8f1754313a39774a1eb304b2e">Pastey Photos</a></p>
     <p class="small" id="other-links">On a Mac, use the <a href="https://github.com/syntaxless/pastey/blob/main/README.md#mac-menu-bar-app">Mac menu bar app</a> and paste the address above. The iPhone shortcut links show up when you open this page on an iPhone or iPad.</p>
     <script>
     (function () {
