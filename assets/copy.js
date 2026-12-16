@@ -20,16 +20,18 @@ document.addEventListener('click', async (ev) => {
 });
 
 // Native share sheet (phones) for any element with data-share="url".
-// Hidden on browsers without navigator.share.
+// Shown only on touch devices that support navigator.share (phones, tablets);
+// desktop browsers expose it too, but there it just duplicates Copy link.
+const canShare = () => !!navigator.share && window.matchMedia('(pointer: coarse)').matches;
 function setupShare(root = document) {
   root.querySelectorAll('[data-share]').forEach((btn) => {
-    if (!navigator.share) { btn.hidden = true; return; }
+    if (!canShare()) { btn.hidden = true; return; }
     btn.hidden = false;
   });
 }
 document.addEventListener('click', async (ev) => {
   const btn = ev.target.closest('[data-share]');
-  if (!btn || !navigator.share) return;
+  if (!btn || !canShare()) return;
   try {
     await navigator.share({ url: btn.getAttribute('data-share'), title: btn.getAttribute('data-title') || undefined });
   } catch { /* user closed the sheet */ }
