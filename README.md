@@ -167,6 +167,8 @@ Nothing in the database or the video files contains the site's address: every li
 
 ## Mac menu bar app
 
+**Ready-to-run download: coming soon** (a notarized `Pastey.app` zip on the [GitHub Releases page](https://github.com/syntaxless/pastey/releases)). The repository itself contains only the app's source in `macos/`, not a built app, so until the release exists you build it yourself with the steps below. The app is optional and separate from the server install above.
+
 A small native app for macOS 12+ that sits in the menu bar. Drop files on its icon (or click it and choose *Upload Files…*) and they upload in the background; the link is copied to the clipboard and a notification appears. Several photos dropped together become a gallery. It uses the same upload key as the iPhone shortcuts.
 
 1. Install Xcode or the Command Line Tools (`xcode-select --install`).
