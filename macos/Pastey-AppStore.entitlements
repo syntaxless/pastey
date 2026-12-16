@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Required for the Mac App Store. -->
+    <key>com.apple.security.app-sandbox</key><true/>
+    <!-- Uploads go out over HTTPS to the user's own Pastey site. -->
+    <key>com.apple.security.network.client</key><true/>
+    <!-- Files the user drops on the icon or picks in the Open panel (read only). -->
+    <key>com.apple.security.files.user-selected.read-only</key><true/>
+    <!-- The Keychain needs no entitlement: a sandboxed app uses its own items. -->
+    <!-- release.sh adds application-identifier and team-identifier from TEAM_ID. -->
+</dict>
+</plist>
