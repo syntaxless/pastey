@@ -94,8 +94,8 @@ Nothing in the database or the video files contains the site's address: every li
 ## Using it from your phone
 
 - **iPhone:** open the site in Safari, tap *Share → Add to Home Screen*. Pastey then opens like an app. Tap the upload box to pick a video from Photos. After upload the link is ready to copy or send with the *Share* button.
-- **iPhone share menu, quick way:** on your iPhone open [Pastey (videos)](https://www.icloud.com/shortcuts/72a75e6a08954bcca669758b80eb7b2c) and [Pastey Photos](https://www.icloud.com/shortcuts/eb846ac8f1754313a39774a1eb304b2e) and tap *Set Up Shortcut*. When asked, paste the *iPhone shortcut address* from your own Pastey **Settings** page (the whole address, ending in `share.php?key=…`), then *Add Shortcut*. In the share sheet, *Edit Actions…* lets you pin them to Favorites. The links are the same for everyone and carry no key; the manual steps below build the same shortcuts by hand.
-- **iPhone share menu:** Safari can't add itself to the share menu, so a Shortcut does it. Sign in to Pastey, tap **Settings** (next to *Sign out*) and copy the *iPhone shortcut address*. Then, on the iPhone:
+- **iPhone share menu, quick way:** on your iPhone open [Pastey (videos)](https://www.icloud.com/shortcuts/72a75e6a08954bcca669758b80eb7b2c) and [Pastey Photos](https://www.icloud.com/shortcuts/eb846ac8f1754313a39774a1eb304b2e) and tap *Set Up Shortcut*. When asked, paste the *Upload address* from your own Pastey **Settings** page (the whole address, ending in `share.php?key=…`), then *Add Shortcut*. In the share sheet, *Edit Actions…* lets you pin them to Favorites. The links are the same for everyone and carry no key; the manual steps below build the same shortcuts by hand.
+- **iPhone share menu:** Safari can't add itself to the share menu, so a Shortcut does it. Sign in to Pastey, tap **Settings** (next to *Sign out*) and copy the *Upload address*. Then, on the iPhone:
   1. In the **Shortcuts** app tap **+** and name it *Pastey*.
   2. Open its details (ⓘ), turn on **Show in Share Sheet**, and set it to receive **Media** only.
   3. Add **Encode Media** from the action search. Its input must show a blue **Shortcut Input** chip (tap the grey *Media* and pick Shortcut Input if not). Under the **>** set Size to **1920×1080** (not HEVC). This makes an H.264 MP4 that plays everywhere.
@@ -175,7 +175,7 @@ php -S localhost:8080 router.php
 | `assets/gallery.js` | Full-screen photo viewer on gallery pages |
 | `api.php` | Upload (init, chunk, status, finish), thumbnails, rename and delete; needs sign-in |
 | `share.php` | One-request upload with the secret key, used by the iPhone shortcut |
-| `settings.php` | Shows the iPhone shortcut address and makes a new key; needs sign-in |
+| `settings.php` | Shows the upload address (iPhone shortcuts and Mac app) and makes a new key; needs sign-in |
 | `watch.php` | Public page (video, photo, gallery, audio or file) with OpenGraph / Twitter / oEmbed tags |
 | `embed.php` | Bare player for iframes (`/e/<id>`) |
 | `oembed.php` | oEmbed JSON endpoint (`/oembed?url=…`) |
