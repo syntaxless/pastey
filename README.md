@@ -2,7 +2,7 @@
 
 Your own little media host. Upload a clip, a photo, a set of photos or a sound, get a short link like `clips.example.com/k7Qx2mP`, and paste it into a forum, Discord, Slack or a chat. The link unfurls into a playable video, and the page itself is a clean player that works well on phones.
 
-It is built to run on ordinary **shared PHP hosting** such as DreamHost: no Docker, no background workers, no database server and no ffmpeg on the server.
+It is self-hosted, so setting it up takes some technical skill (about 15 minutes on a typical PHP host, see [Install](#install-on-your-own-php-host)). It is built to run on ordinary **shared PHP hosting** (or any server with PHP and SQLite): no Docker, no background workers, no database server and no ffmpeg on the server.
 
 ## What it does
 
@@ -13,54 +13,102 @@ It is built to run on ordinary **shared PHP hosting** such as DreamHost: no Dock
 - **Short links and rich embeds.** Every video gets a 7-character link with OpenGraph and Twitter player tags (inline video in Discord, Slack, Telegram, X and most forums) plus oEmbed, and an iframe player at `/e/<id>`.
 - **Only you can upload.** Uploading needs your password; watching only needs the link. Rename and delete videos from your library.
 
-## Install on DreamHost
+## Install on your own PHP host
 
-You need a DreamHost shared (or VPS) plan with PHP 8.1 or newer. Everything below happens in the DreamHost panel and one SSH session.
+Pastey is self-hosted, so you need a little technical skill: you'll upload files to a web host, edit a text file, and (ideally) run one command over SSH. Expect about 15 minutes on a typical PHP host. If you have never set up a website before, ask a technically minded friend to do this part once; afterwards everything happens from your phone or computer.
 
-1. **Make a site for it.** In the panel go to *Websites → Add Website*, and add a domain or subdomain such as `clips.example.com`. Choose PHP 8.2 or newer.
-2. **Turn on HTTPS.** Under *Websites → Secure Certificates*, add the free Let's Encrypt certificate. Discord and X only show inline video for `https://` links.
-3. **Enable SSH for your user.** *Websites → Manage Websites → (your site) → Manage → SFTP Users & Files*, then edit the user and set it to *SSH*.
-4. **Put the code on the server.** SSH in and run (change the folder name to your domain):
+### What you need
+
+- **A web host with PHP 8.1 or newer** and a domain or subdomain pointing at it (shared hosting, a VPS, or your own server all work).
+- **PHP extensions:** `pdo_sqlite` (the database is a single SQLite file), `mbstring`, `fileinfo` and `gd`. Most hosts enable these by default. `gd` is optional but makes thumbnails and photo clean-up work on the server; `imagick` is used for HEIC if present.
+- **Apache** (or a host that honours `.htaccess`) with `mod_rewrite`. On nginx or another server, see [Other web servers](#other-web-servers).
+- **HTTPS.** Discord, X and others only show inline video for `https://` links, and iPhone Shortcuts and Home Screen apps expect it. Most hosts offer a free Let's Encrypt certificate.
+- **Shell access (SSH)** is the easiest way to run setup. Without it you can still install by hand, see below.
+- **Disk space** for your uploads. Videos are stored as ordinary files, so plan for how much you'll upload.
+
+### Steps
+
+1. **Create the site.** Add a domain or subdomain (for example `media.example.com`) in your host's control panel, choose PHP 8.1 or newer, and turn on HTTPS.
+2. **Put the code in the site's web folder** (the "document root" the domain points to). With SSH and git:
 
    ```sh
-   cd ~/clips.example.com
-   mkdir -p ~/clips-old && mv ./* ./.[!.]* ~/clips-old/ 2>/dev/null
+   cd /path/to/your/web-folder      # must be empty
    git clone https://github.com/syntaxless/pastey.git .
    ```
 
-   The second line moves DreamHost's placeholder files out of the way into `~/clips-old` so the folder is empty.
+   No git? Download the repository as a ZIP from GitHub and upload its contents with SFTP, keeping the hidden `.htaccess` files (`.htaccess`, `data/.htaccess`, `media/.htaccess`) and `.user.ini`. They matter for security and upload limits.
 
-5. **Run the setup** and answer its questions (site address, name, and your upload password):
+3. **Make sure `data/` and `media/` are writable** by the web server's PHP user. On most shared hosts they already are; if uploads fail with a "can't write" error, set both folders to permission `755` (or `775`, depending on your host).
+4. **Create `config.php`.** Easiest, over SSH:
 
    ```sh
    php lib/setup.php
    ```
 
-   It writes `config.php` with your password stored as a hash.
+   It asks for your site address, a name and an upload password, and writes `config.php` with the password stored as a hash. Without SSH, copy `config.sample.php` to `config.php`, edit it (see [Settings](#settings)) and upload it. Put your password there as a hash: `php -r 'echo password_hash("your-password", PASSWORD_DEFAULT), "\n";'` on any computer with PHP.
+5. **Check the upload limits** (next section) so big videos get through.
+6. **Open the site,** sign in with your password and upload a video. That is also your "first sign-in": there are no user accounts, just the one password in `config.php`. Under **Settings** you'll then find the upload address and key used by the iPhone shortcuts and Mac app.
 
-6. **Open the site,** sign in, and upload a video.
+To update later, run `git pull` in the site folder (or upload the new files over the old ones). `config.php`, `data/` (the database) and `media/` (your files) are never part of the repository, so updates don't touch them.
 
-To update later, SSH in and run `git pull` in the site folder. Your `config.php`, `data/` (the database) and `media/` (the videos) are never part of the repository, so updates don't touch them.
+### Upload size limits
+
+Browser uploads go up in small pieces (8 MB by default, shrinking automatically if the host refuses), so they work even on hosts with low limits. The iPhone shortcut and Mac app send a whole file in one request, so for those PHP must allow big requests:
+
+| Setting | Suggested value |
+| --- | --- |
+| `upload_max_filesize` | `1024M` |
+| `post_max_size` | `1024M` |
+| `max_execution_time` | `120` |
+| `max_input_time` | `900` |
+| `memory_limit` | `128M` or more |
+
+The repository ships a `.user.ini` with these values, which works on hosts running PHP as CGI/FastCGI (most shared hosting) and is picked up within a few minutes. If your limits don't change, set them where your host allows: the control panel's PHP settings, your own `php.ini`, `php_value` lines in `.htaccess` (only for Apache with mod_php), or the FPM pool config on a VPS. Check the result with `php -i | grep -E 'upload_max|post_max'` over SSH. If your host caps requests lower, the shortcuts can only send files up to that size (pick a smaller video size in the shortcut); browser uploads still work at any size.
+
+### Other web servers
+
+The `.htaccess` files do three jobs: short links (`/k7Qx2mP` serves `watch.php?id=…`, `/e/<id>` serves `embed.php`, `/oembed` serves `oembed.php`), blocking `config.php`, `lib/` and `data/` from the web, and restricting `media/` to safe file types. On nginx or Caddy you must reproduce these yourself: `router.php` shows the rules in PHP form, and `media/.htaccess` lists the allowed file types. Never let the web server run PHP from `media/` or serve `data/`.
+
+<details>
+<summary>Worked example: DreamHost</summary>
+
+On DreamHost shared (or VPS) hosting, with PHP 8.2 or newer:
+
+1. In the panel go to *Websites → Add Website*, add a domain or subdomain such as `media.example.com`, and choose PHP 8.2 or newer.
+2. Under *Websites → Secure Certificates*, add the free Let's Encrypt certificate.
+3. Enable SSH: *Websites → Manage Websites → (your site) → Manage → SFTP Users & Files*, edit the user and set it to *SSH*.
+4. SSH in. DreamHost puts placeholder files in new site folders, so move them aside first:
+
+   ```sh
+   cd ~/media.example.com
+   mkdir -p ~/media-old && mv ./* ./.[!.]* ~/media-old/ 2>/dev/null
+   git clone https://github.com/syntaxless/pastey.git .
+   php lib/setup.php
+   ```
+
+The bundled `.user.ini` is already tuned for DreamHost's FastCGI PHP, so no limit changes are needed there.
+
+</details>
 
 ### Optional: deploy automatically on every push
 
-The workflow in `.github/workflows/deploy.yml` copies the code to DreamHost whenever `main` changes. It skips itself until you add these secrets in GitHub (*Settings → Secrets and variables → Actions*):
+If you fork the repository and host over SSH, the workflow in `.github/workflows/deploy.yml` copies the code to your server whenever `main` changes. It skips itself until you add these secrets in GitHub (*Settings → Secrets and variables → Actions*):
 
 | Secret | Value |
 | --- | --- |
-| `DH_HOST` | Your server's host name, e.g. `iad1-shared-b7-01.dreamhost.com` (shown on the SFTP user page), or your domain |
+| `DH_HOST` | Your server's host name (or your domain). The `DH_` prefix is historical; any SSH host works |
 | `DH_USER` | Your SSH user |
-| `DH_PATH` | The site folder, e.g. `/home/youruser/clips.example.com` |
-| `DH_SSH_KEY` | A private SSH key. Make one with `ssh-keygen -t ed25519 -f pastey-deploy -N ""`, put the contents of `pastey-deploy.pub` on its own line in `~/.ssh/authorized_keys` on DreamHost, and paste the contents of `pastey-deploy` here |
+| `DH_PATH` | The site folder, e.g. `/home/youruser/media.example.com` |
+| `DH_SSH_KEY` | A private SSH key. Make one with `ssh-keygen -t ed25519 -f pastey-deploy -N ""`, put the contents of `pastey-deploy.pub` on its own line in `~/.ssh/authorized_keys` on the server, and paste the contents of `pastey-deploy` here |
 
-You still run `php lib/setup.php` on the server once (step 5 above).
+You still run `php lib/setup.php` on the server once.
 
 ### Moving to a new address
 
 Nothing in the database or the video files contains the site's address: every link is built from `base_url` in `config.php`. So moving to a new domain is "copy the folder, change one line, redirect the old address", and the old site keeps working until the new one is ready.
 
-1. **Add the new site** in the DreamHost panel (*Websites → Add Website*, e.g. `media.example.com`, same PHP version and same SSH user) and add its free Let's Encrypt certificate. Don't delete the old site.
-2. **Copy everything,** including the database and videos. If DreamHost put placeholder files in the new folder, move them out first as in step 4 of the install. `-a` keeps permissions and the hidden `.htaccess` files:
+1. **Add the new site** in your host's control panel (e.g. `media.example.com`, same PHP version and same SSH user) with an HTTPS certificate. Don't delete the old site.
+2. **Copy everything,** including the database and videos. If your host put placeholder files in the new folder, move them out first. `-a` keeps permissions and the hidden `.htaccess` files:
 
    ```sh
    cp -a ~/clips.example.com/. ~/media.example.com/
@@ -84,9 +132,9 @@ Nothing in the database or the video files contains the site's address: every li
    HT
    ```
 
-   Keep the old site in the DreamHost panel so the redirect keeps answering. Once the new site has worked for a while, you can delete `~/clips.example.com-backup`.
+   Keep the old site in your host's panel so the redirect keeps answering. Once the new site has worked for a while, you can delete `~/clips.example.com-backup`.
 5. **Update the rest:**
-   - *Auto-deploy:* change the `DH_PATH` secret (and `DH_HOST` if it was the old domain) to the new folder.
+   - *Auto-deploy (if you use it):* change the `DH_PATH` secret (and `DH_HOST` if it was the old domain) to the new folder.
    - *iPhone shortcut:* copy the new address from **Settings** and paste it into *Get Contents of URL*. The secret key stays the same, only the domain changes.
    - *Home Screen app:* an installed app belongs to its address, so delete the old icon and add the new address to the Home Screen again.
    - *Sign-in:* you'll need to sign in once on the new address.
