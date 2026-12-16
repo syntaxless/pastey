@@ -120,6 +120,10 @@ Nothing in the database or the video files contains the site's address: every li
 
 A small native app for macOS 12+ that sits in the menu bar. Drop files on its icon (or click it and choose *Upload Files…*) and they upload in the background; the link is copied to the clipboard and a notification appears. Several photos dropped together become a gallery. It uses the same upload key as the iPhone shortcuts.
 
+**Easiest:** download [Pastey-notarized.zip](https://github.com/syntaxless/pastey/releases/latest/download/Pastey-notarized.zip) (signed and notarized by Apple, runs on Apple silicon and Intel), unzip it, drag Pastey to `/Applications` and open it. Then do step 4 below to paste your address.
+
+Or build it yourself:
+
 1. Install Xcode or the Command Line Tools (`xcode-select --install`).
 2. In Terminal: `./macos/build.sh`. This makes `macos/build/Pastey.app`.
 3. Copy it to `/Applications` and open it (the first time, right-click → *Open*, because it is signed only for your own Mac).
